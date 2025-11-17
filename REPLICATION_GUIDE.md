@@ -15,8 +15,8 @@ Este guia fornece instruções passo a passo para replicar todos os experimentos
 ### 1. Clonar o Repositório
 
 ```bash
-git clone <repository-url>
-cd <repository-name>
+git clone git@github.com:mrafalsk1/tcc.git
+cd tcc
 ```
 
 ### 2. Criar Ambiente Virtual
