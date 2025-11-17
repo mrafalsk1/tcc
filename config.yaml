@@ -1,0 +1,75 @@
+# Configuration for GPU-Accelerated Anomaly Detection
+# Simplified version - Training and Evaluation only
+
+data:
+  window_size: 100 # Number of time steps per window
+  stride: 1 # Stride for training/validation windows (overlapping)
+  test_stride: 1 # Stride for test windows (use 1 for point-level evaluation)
+  train_ratio: 0.6 # Proportion of data for training
+  val_ratio: 0.2 # Proportion of data for validation
+
+# Training settings
+training:
+  batch_size: 64 # Batch size for training
+  learning_rate: 0.001 # Learning rate for Adam optimizer
+  epochs: 100 # Maximum number of epochs
+  patience: 10 # Early stopping patience (epochs without improvement)
+  early_stopping: true # Enable early stopping
+  save_every: 10 # Save checkpoint every N epochs
+  log_interval: 10 # Log metrics every N batches
+
+  # Optimizer settings
+  betas: [0.9, 0.999] # Adam optimizer betas
+  weight_decay: 0.0 # L2 regularization weight
+
+  # Scheduler settings
+  scheduler: null # Learning rate scheduler: 'cosine' or null
+  scheduler_params:
+    T_max: 100
+    eta_min: 0.00001
+
+  device: "cuda" # Device to use: "cuda" or "cpu"
+  num_workers: 2 # DataLoader workers (reduced for memory)
+  pin_memory: true # Pin memory for faster GPU transfer
+
+# Model architectures
+model:
+  # Variational Autoencoder (VAE)
+  vae:
+    latent_dim: 256 # Latent space dimension
+    hidden_dims: [512, 256, 128] # Hidden layer dimensions
+    activation: "leaky_relu" # Activation function
+    dropout: 0.2 # Dropout probability
+    beta: 4.0 # KL divergence weight (beta-VAE)
+    batch_norm: false # Use batch normalization
+
+  # GANomaly
+  ganomaly:
+    latent_dim: 100 # Latent space dimension
+    n_features: 128 # Hidden layer size (not data features!)
+    activation: "leaky_relu" # Activation function
+    dropout: 0.2 # Dropout probability
+    # Loss weights
+    w_adv: 1.0 # Adversarial loss weight
+    w_con: 50.0 # Reconstruction loss weight
+    w_enc: 1.0 # Encoder loss weight
+
+# Evaluation settings
+evaluation:
+  threshold_metric: "f1" # Metric to optimize for threshold ('f1', 'precision', 'recall')
+  point_adjusted_window: 5 # Window size for point-adjusted metrics (±N steps)
+
+# Benchmarking settings
+benchmark:
+  n_runs: 10 # Number of runs for averaging
+  warmup_runs: 3 # Warmup runs (not counted)
+  batch_sizes: [1, 16, 32, 64, 128] # Batch sizes to test
+
+# Paths (relative to project root)
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  results: "results"
+
+# Reproducibility
+seed: 42 # Random seed for reproducibility
